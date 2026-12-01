@@ -55,7 +55,7 @@ object GeminiClient {
         companion object {
             fun forFoodAnalysis(model: String, maxOutputTokens: Int, jsonResponse: Boolean): GenerationConfig =
                 GenerationConfig(
-                    maxOutputTokens = maxOutputTokens,
+                    maxOutputTokens = maxOf(maxOutputTokens, 16_384),
                     responseMimeType = if (jsonResponse) "application/json" else null,
                     thinkingLevel = thinkingLevel(model)
                 )
@@ -73,21 +73,11 @@ object GeminiClient {
      */
     fun thinkingLevel(model: String): String? {
         val id = model.trim().lowercase().substringAfterLast('/')
-        when (id) {
-            "gemini-flash-lite-latest" -> return "minimal"
-            "gemini-flash-latest" -> return "low"
-        }
+        if (id == "gemini-flash-lite-latest" || id == "gemini-flash-latest") return "high"
         val match = geminiModelPattern.find(id) ?: return null
         val major = match.groupValues[1].toIntOrNull() ?: return null
-        val minor = match.groupValues[2].toIntOrNull() ?: 0
-        val variant = match.groupValues[3]
         if (major < 3) return null
-        return when {
-            variant.startsWith("flash-lite") -> "minimal"
-            variant.startsWith("flash") && (major > 3 || minor >= 7) -> "low"
-            variant.startsWith("flash") -> "minimal"
-            else -> "low"
-        }
+        return "high"
     }
 
     suspend fun analyze(

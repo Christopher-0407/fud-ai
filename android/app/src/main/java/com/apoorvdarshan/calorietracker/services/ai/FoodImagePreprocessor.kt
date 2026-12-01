@@ -7,7 +7,7 @@ import java.io.ByteArrayOutputStream
 /** Prepares food photos for vision requests without changing the locally stored original. */
 internal object FoodImagePreprocessor {
     private const val MAX_DIMENSION = 1_600
-    private const val JPEG_QUALITY = 80
+    private const val JPEG_QUALITY = 92
 
     /**
      * Always returns a freshly encoded JPEG, because every provider client labels uploads
